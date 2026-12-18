@@ -1,15 +1,12 @@
-"""Sum of all positive divisors (sigma) for up to 128 integers below 2^62.
+"""Sigma (sum of positive divisors) for up to 128 integers below 2^62.
 
-Reads the single input file in $MAKEFUN_INPUT_DIR (or /input): line 1 is
-N, then N integers X.  Writes one sigma(X) per line to the matching .out
-file in $MAKEFUN_OUTPUT_DIR (or /output).
-
-Method per number: strip small prime factors by trial division, test the
-remainder with a deterministic Miller-Rabin for 64-bit integers, and split
-anything still composite with Brent's variant of Pollard's rho using
-batched gcds.  Sigma is then the product over prime powers p^e of
-(p^(e+1) - 1) / (p - 1).  Standard library only, no randomness: every
-run writes identical bytes.
+Reads N then N integers from the .in file in $MAKEFUN_INPUT_DIR (or
+/input), writes sigma(X) per line to the matching .out file in
+$MAKEFUN_OUTPUT_DIR (or /output).  Trial division strips small factors,
+deterministic Miller-Rabin (exact below 2^64) tests the remainder, and
+Brent's Pollard rho with batched gcds splits composites.  Sigma is the
+product over prime powers p^e of (p^(e+1) - 1) / (p - 1).
+Standard library only, deterministic: identical bytes every run.
 """
 
 import os
@@ -129,6 +126,8 @@ def factor_into(n, counts):
 
 def sigma(x):
     """Sum of all positive divisors of x, 1 and x included."""
+    if x < 2:
+        return x  # sigma(1) = 1; the brief promises X >= 2 anyway
     counts = {}
     m = x
     for p in SMALL:
